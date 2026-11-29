@@ -25,7 +25,7 @@ size_t get_len_from_price(vector<size_t> price) {
 // Recursive Algorithm
 size_t recursive_rod(size_t len, vector<size_t> price) {
 	// Base Case
-	if (len <= 0) { return 0; }
+	if (price.empty()) { return 0; }
 
 	// Recursive Case
 	size_t maxProfit = 0;
@@ -44,6 +44,7 @@ size_t recursive_rod(vector<size_t> price) {
 // Bottom-Up Dynamic Programming
 pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len){
 
+	if(price.empty()) return {0, {}};
 	vector<size_t> maxRev(len+1, 0);
 	vector<size_t> firstCuts(len+1, 0);
 
@@ -61,7 +62,7 @@ pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len
 
 	}
 	vector<size_t> plan; // Reconstructs the plan 
-	for(int i = len; i > 0; i -= firstCuts[i]){
+	for(size_t i = len; i > 0; i -= firstCuts[i]){
 		plan.push_back(firstCuts[i]);
 	}
 	return {maxRev[len], plan};
@@ -134,11 +135,11 @@ int main() {
 		}
 	}
 	std::cout << "\n**********Bottom-up Testing**********" << endl;
-	for(size_t i = 0; i <= rods.size(); ++i){
+	for(size_t i = 0; i < rods.size(); ++i){
 
 		vector<size_t> rod = rods[i].first;
 		size_t expect = rods[i].second;
-		auto result = dynamic_rod(rod, rod.size()-1);
+		auto result = dynamic_rod(rod, get_len_from_price(rod));
 
 		if(result.first == expect){
 			cout << "Passed\n";
