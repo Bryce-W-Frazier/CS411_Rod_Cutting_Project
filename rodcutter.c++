@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include <utility>
+#include <chrono>
 
 using std::vector;
 using std::size_t;
@@ -107,6 +108,21 @@ size_t greedy_heuristic(vector<size_t> price) {
 	return greedy_heuristic(get_len_from_price(price), price);
 }
 
+template<typename Func>
+double timeMs(Func algo, size_t repeats= 1){
+	volatile size_t tmp = 0; // Some the compiler doesn't optimize the call away
+	auto start = std::chrono::steady_clock::now();
+	for(size_t i = 0; i < repeats; ++i){
+		tmp = algo();
+	}
+	auto end = std::chrono::steady_clock::now();
+	(void)tmp;
+
+	std::chrono::duration<double, std::milli> duration = end - start;
+	return duration.count() / repeats;
+}
+
+
 // Tests
 int main() {
 	//              <Test Rods, Expected Profit>
@@ -134,7 +150,7 @@ int main() {
 				<< ", expected: " << expect << "\n";
 		}
 	}
-	std::cout << "\n**********Bottom-up Testing**********" << endl;
+	cout << "\n**********Bottom-up Testing**********" << endl;
 	for(size_t i = 0; i < rods.size(); ++i){
 
 		vector<size_t> rod = rods[i].first;
@@ -150,6 +166,17 @@ int main() {
 		}
 
 	}
+
+	vector<size_t> bigData; // Create big price range
+	for(size_t i = 0; i < 20; ++i){
+		bigData.push_back(i);
+	}
+
+	cout << "\nTiming each function" << endl;
+	cout << "Recursive algorithm took: " << timeMs([&] { return recursive_rod(bigData);}, 10) << endl;
+	cout << "Greedy algorithm took: " << timeMs([&] { return greedy_heuristic(bigData);}, 10) << endl;
+	cout << "Dynamic algorithm took: " << timeMs([&]{ return dynamic_rod(bigData, bigData.size()-1).first;}, 10) << endl;
+
 
 
 	return 0;
