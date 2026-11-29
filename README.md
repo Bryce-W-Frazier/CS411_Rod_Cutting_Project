@@ -6,4 +6,4 @@ To compile and run, execute `make run` in bash.
 
 ## Contribution Statements
 ### Bryce
-I have wrote the Greedy and the recursive functions. I got started on the repo and the tests in main().
+I have wrote the greedy and the recursive functions. I got started on the repo and the tests in main().
