@@ -172,12 +172,15 @@ int main() {
 		bigData.push_back(i);
 	}
 
+	cout << "Resaults || recursive: "<<recursive_rod(bigData) << " || Greedy: " << greedy_heuristic(bigData)
+		<< " || Dynamic : " << dynamic_rod(bigData, bigData.size()-1).first << endl;
+
 	cout << "\nTiming each function" << endl;
 	cout << "Recursive algorithm took: " << timeMs([&] { return recursive_rod(bigData);}, 10) << endl;
 	cout << "Greedy algorithm took: " << timeMs([&] { return greedy_heuristic(bigData);}, 10) << endl;
 	cout << "Dynamic algorithm took: " << timeMs([&]{ return dynamic_rod(bigData, bigData.size()-1).first;}, 10) << endl;
 
-
+	
 
 	return 0;
 }
