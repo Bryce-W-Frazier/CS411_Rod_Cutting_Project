@@ -1,5 +1,6 @@
 // rodcutter.c++
 // Bryce W. Frazier
+// Michael Baran
 // Started: 2026_11_17
 #include <algorithm>
 #include <cstddef>
@@ -11,99 +12,144 @@ using std::vector;
 using std::size_t;
 using std::cout;
 using std::pair;
+using std::endl;
 
 // Helper functions
 size_t get_len_from_price(vector<size_t> price) {
-    size_t len = price.size()-1;
+	size_t len = price.size()-1;
 
-    if (len <=0) { return 0; }
-    return len;
+	if (len <=0) { return 0; }
+	return len;
 }
 
 // Recursive Algorithm
 size_t recursive_rod(size_t len, vector<size_t> price) {
-    // Base Case
-    if (len <= 0) { return 0; }
+	// Base Case
+	if (len <= 0) { return 0; }
 
-    // Recursive Case
-    size_t maxProfit = 0;
-    for (size_t i = 1; i <= len; ++i){
-        size_t profit = price[i] + recursive_rod(len-i, price);
-        maxProfit = std::max(maxProfit, profit);
-    }
-    return maxProfit;
+	// Recursive Case
+	size_t maxProfit = 0;
+	for (size_t i = 1; i <= len; ++i){
+		size_t profit = price[i] + recursive_rod(len-i, price);
+		maxProfit = std::max(maxProfit, profit);
+	}
+	return maxProfit;
 }
 
 size_t recursive_rod(vector<size_t> price) {
-    return recursive_rod(get_len_from_price(price), price);
+	return recursive_rod(get_len_from_price(price), price);
 }
 
 
 // Bottom-Up Dynamic Programming
+pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len){
+
+	vector<size_t> maxRev(len+1, 0);
+	vector<size_t> firstCuts(len+1, 0);
+
+	for(size_t j = 1; j <= len; ++j){ // Lengths in increasing order
+		size_t best = 0;
+
+		for(size_t i = 1; i <= j; ++i){
+			size_t candidate = price[i] + maxRev[j - i]; 
+			if(candidate > best){
+				best = candidate;
+				firstCuts[j] = i;
+			}
+		}
+		maxRev[j] = best;
+
+	}
+	vector<size_t> plan; // Reconstructs the plan 
+	for(int i = len; i > 0; i -= firstCuts[i]){
+		plan.push_back(firstCuts[i]);
+	}
+	return {maxRev[len], plan};
+
+
+}
 
 // Greedy Algorithm
 size_t greedy_heuristic(size_t len, vector<size_t> prices) {
-    vector<pair<double, size_t>> ratios;
-    size_t profit = 0;
+	vector<pair<double, size_t>> ratios;
+	size_t profit = 0;
 
-    // Find best price per-length
-    for (size_t i = 1; i <= len && i < prices.size(); ++i) {
-        double value = static_cast<double>(prices[i]) / (i);
-        ratios.push_back({value, i}); // {price per unit, piece len}
-    }
-    sort(ratios.begin(), ratios.end(),
-        [](const auto& a, const auto& b) {
-             return a.first > b.first;
-        });
+	// Find best price per-length
+	for (size_t i = 1; i <= len && i < prices.size(); ++i) {
+		double value = static_cast<double>(prices[i]) / (i);
+		ratios.push_back({value, i}); // {price per unit, piece len}
+	}
+	sort(ratios.begin(), ratios.end(),
+			[](const auto& a, const auto& b) {
+			return a.first > b.first;
+			});
 
-    // Find greedy profit
-    while (len > 0) {
-        bool cutted = false;
+	// Find greedy profit
+	while (len > 0) {
+		bool cutted = false;
 
-        for (size_t i = 0; i < ratios.size(); ++i) {
-           if(ratios[i].second <= len) {
-               profit += prices[ratios[i].second];
-               len -= ratios[i].second;
-               cutted = true;
-               break;
-           }
-        }
+		for (size_t i = 0; i < ratios.size(); ++i) {
+			if(ratios[i].second <= len) {
+				profit += prices[ratios[i].second];
+				len -= ratios[i].second;
+				cutted = true;
+				break;
+			}
+		}
 
-        if (!cutted) { break; }
-    }
-    return profit;
+		if (!cutted) { break; }
+	}
+	return profit;
 }
 
 size_t greedy_heuristic(vector<size_t> price) {
-    return greedy_heuristic(get_len_from_price(price), price);
+	return greedy_heuristic(get_len_from_price(price), price);
 }
 
 // Tests
 int main() {
-    //              <Test Rods, Expected Profit>
-    vector<pair<vector<size_t>, size_t>> rods = {
-        {{0, 1, 1, 1, 100},     100},   // Whole rod
-        {{0, 1, 2, 3, 4, 5, 6},   6},   // Many pieces
-        {{0, 1, 5, 8, 9},        10},   // Greedy counter-example
-        {{0, 1, 2, 3, 4},         4},
-        {{0, 1},                  1},   // Edge case: Length of 1
-        {{},                      0},   // Edge case: Length of 0
-    };
+	//              <Test Rods, Expected Profit>
+	vector<pair<vector<size_t>, size_t>> rods = {
+		{{0, 1, 1, 1, 100},     100},   // Whole rod
+		{{0, 1, 2, 3, 4, 5, 6},   6},   // Many pieces
+		{{0, 1, 5, 8, 9},        10},   // Greedy counter-example
+		{{0, 1, 2, 3, 4},         4},
+		{{0, 1},                  1},   // Edge case: Length of 1
+		{{},                      0},   // Edge case: Length of 0
+	};
 
-    // recursive_rod() test
-    for (size_t i = 0; i < rods.size(); ++i) {
-        vector<size_t> rod = rods[i].first;
-        size_t expect = rods[i].second;
-        size_t result = greedy_heuristic(rod);
+	// recursive_rod() test
+	cout << "*********Greedy Testing**********" << endl;
+	for (size_t i = 0; i < rods.size(); ++i) {
+		vector<size_t> rod = rods[i].first;
+		size_t expect = rods[i].second;
+		size_t result = greedy_heuristic(rod);
 
-        if (result == expect) {
-            cout << "Passed\n";
-        } else {
-            cout << "Failed\n";
-            cout << "Result: " << result
-                << ", expected: " << expect << "\n";
-        }
-    }
+		if (result == expect) {
+			cout << "Passed\n";
+		} else {
+			cout << "Failed\n";
+			cout << "Result: " << result
+				<< ", expected: " << expect << "\n";
+		}
+	}
+	std::cout << "\n**********Bottom-up Testing**********" << endl;
+	for(size_t i = 0; i <= rods.size(); ++i){
 
-    return 0;
+		vector<size_t> rod = rods[i].first;
+		size_t expect = rods[i].second;
+		auto result = dynamic_rod(rod, rod.size()-1);
+
+		if(result.first == expect){
+			cout << "Passed\n";
+		}else{
+			cout << "Failed\n";
+			cout << "Resault: "<< result.first
+				<< ", expected: " << expect <<"\n";
+		}
+
+	}
+
+
+	return 0;
 }
