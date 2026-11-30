@@ -23,6 +23,16 @@ size_t get_len_from_price(vector<size_t> price) {
 	return len;
 }
 
+void check_result(size_t result, size_t expect) {
+    if (result == expect) {
+			cout << "Passed\n";
+		} else {
+			cout << "Failed\n";
+			cout << "Result: " << result
+				<< ", expected: " << expect << "\n";
+		}
+}
+
 // Recursive Algorithm
 size_t recursive_rod(size_t len, vector<size_t> price) {
 	// Base Case
@@ -53,7 +63,7 @@ pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len
 		size_t best = 0;
 
 		for(size_t i = 1; i <= j; ++i){
-			size_t candidate = price[i] + maxRev[j - i]; 
+			size_t candidate = price[i] + maxRev[j - i];
 			if(candidate > best){
 				best = candidate;
 				firstCuts[j] = i;
@@ -62,7 +72,7 @@ pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len
 		maxRev[j] = best;
 
 	}
-	vector<size_t> plan; // Reconstructs the plan 
+	vector<size_t> plan; // Reconstructs the plan
 	for(size_t i = len; i > 0; i -= firstCuts[i]){
 		plan.push_back(firstCuts[i]);
 	}
@@ -135,36 +145,22 @@ int main() {
 		{{},                      0},   // Edge case: Length of 0
 	};
 
-	// recursive_rod() test
+
 	cout << "*********Greedy Testing**********" << endl;
 	for (size_t i = 0; i < rods.size(); ++i) {
 		vector<size_t> rod = rods[i].first;
 		size_t expect = rods[i].second;
 		size_t result = greedy_heuristic(rod);
 
-		if (result == expect) {
-			cout << "Passed\n";
-		} else {
-			cout << "Failed\n";
-			cout << "Result: " << result
-				<< ", expected: " << expect << "\n";
-		}
+		check_result(result, expect);
 	}
 	cout << "\n**********Bottom-up Testing**********" << endl;
 	for(size_t i = 0; i < rods.size(); ++i){
-
 		vector<size_t> rod = rods[i].first;
 		size_t expect = rods[i].second;
 		auto result = dynamic_rod(rod, get_len_from_price(rod));
 
-		if(result.first == expect){
-			cout << "Passed\n";
-		}else{
-			cout << "Failed\n";
-			cout << "Resault: "<< result.first
-				<< ", expected: " << expect <<"\n";
-		}
-
+		check_result(result.first, expect);
 	}
 
 	vector<size_t> bigData; // Create big price range
@@ -180,7 +176,7 @@ int main() {
 	cout << "Greedy algorithm took: " << timeMs([&] { return greedy_heuristic(bigData);}, 10) << endl;
 	cout << "Dynamic algorithm took: " << timeMs([&]{ return dynamic_rod(bigData, bigData.size()-1).first;}, 10) << endl;
 
-	
+
 
 	return 0;
 }
