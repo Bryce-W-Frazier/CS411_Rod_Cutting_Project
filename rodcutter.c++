@@ -175,6 +175,7 @@ int main() {
 
 		check_result(result, expect, rod);
 	}
+
 	cout << "\n*********Greedy Testing**********" << endl;
 	for (size_t i = 0; i < rods.size(); ++i) {
 		vector<size_t> rod = rods[i].first;
@@ -183,13 +184,32 @@ int main() {
 
 		check_result(result, expect, rod);
 	}
+
 	cout << "\n**********Bottom-up Testing**********" << endl;
 	for(size_t i = 0; i < rods.size(); ++i){
 		vector<size_t> rod = rods[i].first;
 		size_t expect = rods[i].second;
 		auto result = dynamic_rod(rod, get_len_from_price(rod));
+		size_t sum = 0;
 
 		check_result(result.first, expect, rod);
+
+		// Vaildate Cuts
+		for (size_t cut : result.second) {
+		    sum += rod[cut];
+		}
+		if (sum == result.first) {
+		    cout << ".. and best cuts are vaild.\n";
+		} else {
+		    cout << "...but cuts for: ";
+			print_prices(rod);
+			cout << ", have invaid cuts: ";
+			print_prices(result.second);
+			cout << ". Selected cuts prices sum to: " << sum
+			    << " but " << expect << " was expected\n";
+		}
+
+
 	}
 
 	cout << "\n**********Big Data Benchmark**********" << endl;
