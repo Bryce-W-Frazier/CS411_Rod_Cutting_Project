@@ -7,3 +7,5 @@ To compile and run, execute `make run` in bash.
 ## Contribution Statements
 ### Bryce
 I have wrote the greedy and the recursive functions. I got started on the repo and the tests in main().
+### Michael
+I have wrote the project write up, and the Dynamic Programing function, and timing function.
