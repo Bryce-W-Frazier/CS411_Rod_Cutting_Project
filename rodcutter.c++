@@ -15,7 +15,7 @@ using std::cout;
 using std::pair;
 using std::endl;
 
-// Helper functions
+// Helper functions ####################################################################################
 size_t get_len_from_price(vector<size_t> price) {
 	size_t len = price.size()-1;
 
@@ -23,17 +23,32 @@ size_t get_len_from_price(vector<size_t> price) {
 	return len;
 }
 
-void check_result(size_t result, size_t expect) {
+void print_prices(vector<size_t> prices) {
+    cout << "{";
+    for (int price : prices) {
+        cout << price << ", ";
+    }
+    cout << "}";
+}
+
+void check_result(size_t result, size_t expect, vector<size_t> rod) {
     if (result == expect) {
 			cout << "Passed\n";
 		} else {
-			cout << "Failed\n";
+			cout << "Failed, ";
 			cout << "Result: " << result
-				<< ", expected: " << expect << "\n";
+				<< ", Expected: " << expect << "\n";
+
+			cout << "Failed on: ";
+			print_prices(rod);
+			cout << "\n";
 		}
 }
 
-// Recursive Algorithm
+
+
+
+// Recursive Algorithm ####################################################################################
 size_t recursive_rod(size_t len, vector<size_t> price) {
 	// Base Case
 	if (price.empty()) { return 0; }
@@ -52,7 +67,9 @@ size_t recursive_rod(vector<size_t> price) {
 }
 
 
-// Bottom-Up Dynamic Programming
+
+
+// Bottom-Up Dynamic Programming ############################################################################
 pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len){
 
 	if(price.empty()) return {0, {}};
@@ -81,7 +98,10 @@ pair<size_t, vector<size_t>> dynamic_rod(const vector<size_t>& price, size_t len
 
 }
 
-// Greedy Algorithm
+
+
+
+// Greedy Algorithm ####################################################################################
 size_t greedy_heuristic(size_t len, vector<size_t> prices) {
 	vector<pair<double, size_t>> ratios;
 	size_t profit = 0;
@@ -133,7 +153,9 @@ double timeMs(Func algo, size_t repeats= 1){
 }
 
 
-// Tests
+
+
+// Tests #############################################################################################
 int main() {
 	//              <Test Rods, Expected Profit>
 	vector<pair<vector<size_t>, size_t>> rods = {
@@ -145,14 +167,21 @@ int main() {
 		{{},                      0},   // Edge case: Length of 0
 	};
 
+	cout << "\n*********Recursive Testing**********" << endl;
+	for (size_t i = 0; i < rods.size(); ++i) {
+		vector<size_t> rod = rods[i].first;
+		size_t expect = rods[i].second;
+		size_t result = recursive_rod(rod);
 
-	cout << "*********Greedy Testing**********" << endl;
+		check_result(result, expect, rod);
+	}
+	cout << "\n*********Greedy Testing**********" << endl;
 	for (size_t i = 0; i < rods.size(); ++i) {
 		vector<size_t> rod = rods[i].first;
 		size_t expect = rods[i].second;
 		size_t result = greedy_heuristic(rod);
 
-		check_result(result, expect);
+		check_result(result, expect, rod);
 	}
 	cout << "\n**********Bottom-up Testing**********" << endl;
 	for(size_t i = 0; i < rods.size(); ++i){
@@ -160,15 +189,16 @@ int main() {
 		size_t expect = rods[i].second;
 		auto result = dynamic_rod(rod, get_len_from_price(rod));
 
-		check_result(result.first, expect);
+		check_result(result.first, expect, rod);
 	}
 
+	cout << "\n**********Big Data Benchmark**********" << endl;
 	vector<size_t> bigData; // Create big price range
 	for(size_t i = 0; i < 20; ++i){
 		bigData.push_back(i);
 	}
 
-	cout << "Resaults || recursive: "<<recursive_rod(bigData) << " || Greedy: " << greedy_heuristic(bigData)
+	cout << "Results || recursive: "<<recursive_rod(bigData) << " || Greedy: " << greedy_heuristic(bigData)
 		<< " || Dynamic : " << dynamic_rod(bigData, bigData.size()-1).first << endl;
 
 	cout << "\nTiming each function" << endl;
