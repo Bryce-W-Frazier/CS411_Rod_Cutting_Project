@@ -176,15 +176,6 @@ int main() {
 		check_result(result, expect, rod);
 	}
 
-	cout << "\n*********Greedy Testing**********" << endl;
-	for (size_t i = 0; i < rods.size(); ++i) {
-		vector<size_t> rod = rods[i].first;
-		size_t expect = rods[i].second;
-		size_t result = greedy_heuristic(rod);
-
-		check_result(result, expect, rod);
-	}
-
 	cout << "\n**********Bottom-up Testing**********" << endl;
 	for(size_t i = 0; i < rods.size(); ++i){
 		vector<size_t> rod = rods[i].first;
@@ -208,8 +199,15 @@ int main() {
 			cout << ". Selected cuts prices sum to: " << sum
 			    << " but " << expect << " was expected\n";
 		}
+	}
 
+	cout << "\n*********Greedy Testing**********" << endl;
+	for (size_t i = 0; i < rods.size(); ++i) {
+		vector<size_t> rod = rods[i].first;
+		size_t expect = rods[i].second;
+		size_t result = greedy_heuristic(rod);
 
+		check_result(result, expect, rod);
 	}
 
 	cout << "\n**********Big Data Benchmark**********" << endl;
